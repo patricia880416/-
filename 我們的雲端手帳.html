@@ -1,0 +1,391 @@
+:{Title}:{index.html}
+
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>我們的雲端溫馨手帳</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+
+        :root { --oatmeal: #f5f2ed; --latte: #e8e2d6; --warm-gray: #7d746d; --earth-green: #8c9c8e; --wood-brown: #a68b6d; --soft-white: #ffffff; }
+
+        body { background-color: var(--oatmeal); font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; color: var(--warm-gray); }
+
+        .tab-active { color: var(--wood-brown); font-weight: bold; position: relative; }
+
+        .tab-active::after { content: ''; position: absolute; bottom: -6px; left: 20%; width: 60%; height: 2px; background: var(--wood-brown); border-radius: 10px; }
+
+        .warm-card { background: var(--soft-white); border-radius: 24px; box-shadow: 0 4px 15px rgba(166, 139, 109, 0.08); border: 1px solid var(--latte); }
+
+        .input-box { background-color: #faf9f7; border: 1px solid var(--latte); border-radius: 14px; padding: 12px; width: 100%; font-size: 14px; color: var(--warm-gray); }
+
+        .btn-primary { background-color: var(--wood-brown); color: white; transition: all 0.3s; }
+
+        .btn-primary:active { transform: scale(0.98); }
+
+        .loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(245, 242, 237, 0.7); z-index: 999; justify-content: center; items-center; }
+
+    </style>
+
+</head>
+
+<body class="pb-24">
+
+
+
+    <div id="loader" class="loading-overlay flex flex-col">
+
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-wood-brown"></div>
+
+        <p class="mt-4 text-xs italic">正在與雲端同步中...</p>
+
+    </div>
+
+
+
+    <div class="pt-6 pb-2 text-center">
+
+        <h1 class="text-xl font-serif font-bold text-[#6d5f56] tracking-widest">我們的雲端手帳</h1>
+
+        <div id="randomSlogan" class="text-[11px] text-[#a68b6d] mt-1 italic h-4"></div>
+
+    </div>
+
+
+
+    <nav class="sticky top-0 z-50 bg-[#f5f2ed]/80 backdrop-blur-md border-b border-[#e8e2d6]">
+
+        <div class="max-w-md mx-auto flex justify-around py-4">
+
+            <button onclick="switchPage('ledger')" id="nav-ledger" class="text-sm tab-active">日常記帳</button>
+
+            <button onclick="switchPage('savings')" id="nav-savings" class="text-sm text-gray-400">儲蓄挑戰</button>
+
+        </div>
+
+    </nav>
+
+
+
+    <div class="max-w-md mx-auto px-5 mt-4">
+
+        <div id="page-ledger">
+
+            <div class="warm-card p-6 mb-6 text-center">
+
+                <p class="text-[10px] tracking-widest text-gray-400">TOTAL BALANCE</p>
+
+                <h2 class="text-3xl font-serif font-bold text-[#6d5f56] mt-1" id="balanceDisplay">$ 0</h2>
+
+                <button onclick="fetchCloudData()" class="mt-4 text-[10px] text-wood-brown"><i class="fas fa-sync-alt mr-1"></i> 點擊手動刷新</button>
+
+            </div>
+
+
+
+            <div class="warm-card p-5 mb-8">
+
+                <div class="flex justify-center gap-8 mb-6 text-sm">
+
+                    <button id="tabExp" onclick="changeType('expense')" class="font-bold text-wood-brown border-b-2 border-wood-brown pb-1">支出 (-)</button>
+
+                    <button id="tabInc" onclick="changeType('income')" class="text-gray-400 pb-1">收入 (+)</button>
+
+                </div>
+
+                <div class="space-y-4">
+
+                    <div class="grid grid-cols-2 gap-3">
+
+                        <div><label class="text-[10px] text-gray-400">日期</label><input type="date" id="dateInput" class="input-box"></div>
+
+                        <div><label class="text-[10px] text-gray-400">支付方式</label><select id="methodInput" class="input-box"></select></div>
+
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+
+                        <div><label class="text-[10px] text-gray-400">分類</label><select id="catInput" class="input-box"></select></div>
+
+                        <div><label class="text-[10px] text-gray-400">屬性</label><select id="attrInput" class="input-box"></select></div>
+
+                    </div>
+
+                    <input type="number" id="amtInput" placeholder="輸入金額" class="input-box text-lg">
+
+                    <input type="text" id="noteInput" placeholder="備註..." class="input-box">
+
+                    <button onclick="saveToCloud()" class="w-full btn-primary py-3 rounded-2xl font-bold shadow-md">同步至雲端</button>
+
+                </div>
+
+            </div>
+
+            <div id="list" class="space-y-3"></div>
+
+        </div>
+
+
+
+        <div id="page-savings" class="hidden">
+
+            <div class="warm-card p-6 mb-6 flex justify-between items-center">
+
+                <div><p class="text-[10px] text-gray-400">SAVINGS</p><h2 class="text-3xl font-serif font-bold text-earth-green" id="totalSavingsDisplay">$ 0</h2></div>
+
+                <i class="fas fa-seedling text-2xl text-earth-green opacity-30"></i>
+
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-8">
+
+                <button onclick="saveChallenge('365天', getDayOfYear())" class="warm-card p-4 text-left text-xs"><b>365天挑戰</b><br><span id="d365"></span></button>
+
+                <button onclick="saveChallenge('隨機', Math.floor(Math.random()*451)+50)" class="warm-card p-4 text-left text-xs"><b>隨機存錢</b><br>50~500元</button>
+
+            </div>
+
+            <div id="goalList" class="space-y-4"></div>
+
+            <p class="text-[10px] text-center mt-8 text-gray-400">儲蓄資料目前仍儲存於本機裝置</p>
+
+        </div>
+
+    </div>
+
+
+
+    <div id="toast" class="fixed bottom-12 left-1/2 -translate-x-1/2 bg-warm-gray/90 text-white px-6 py-2 rounded-full text-xs opacity-0 transition-opacity z-[100]"></div>
+
+
+
+    <script>
+
+        // 【重要】請在此處貼上你的 Google Apps Script 網址
+
+        const API_URL = "https://script.google.com/macros/s/AKfycbygkM9F8xIo4r1rEEeX4IKAHmtkwUplyOQeeH_AZInr-2sKCLYbZ2ZZyn6D88-gc_B2vQ/exec";
+
+
+
+        const slogans = ["每一筆記錄，都是我們的生活足跡 👣", "努力存錢，帶你去更遠的地方 ✈️", "今天的開銷，換取明天的快樂 🍦", "辛苦了，抱一個 🧸"];
+
+        let records = [];
+
+        let goals = JSON.parse(localStorage.getItem('warm_goals_data')) || [{id: 1, name: "共同夢想金", target: 50000, current: 0}];
+
+        let currentType = 'expense';
+
+
+
+        const cats = { expense: ['🍽️ 飲食', '🚗 交通', '🎮 娛樂', '🛍️ 購物', '🔧 其他'], income: ['💰 薪資', '📈 投資', '✨ 其他'] };
+
+        const methods = { expense: ['💵 現金', '💳 信用卡', '🟢 LINE Pay', '🏦 轉帳'], income: ['🏦 轉帳', '💵 現金'] };
+
+
+
+        window.onload = () => {
+
+            document.getElementById('dateInput').valueAsDate = new Date();
+
+            refreshForm();
+
+            updateSlogan();
+
+            fetchCloudData(); // 啟動時從雲端讀取資料
+
+            renderGoals();
+
+        };
+
+
+
+        async function fetchCloudData() {
+
+            toggleLoader(true);
+
+            try {
+
+                const res = await fetch(API_URL);
+
+                const data = await res.json();
+
+                records = data.reverse(); 
+
+                render();
+
+            } catch (e) { showToast("讀取雲端失敗 ☁️"); }
+
+            toggleLoader(false);
+
+        }
+
+
+
+        async function saveToCloud() {
+
+            const amt = parseFloat(document.getElementById('amtInput').value);
+
+            if (!amt || API_URL.includes("貼在這裡")) return alert("請先設定 API 網址");
+
+
+
+            const record = {
+
+                date: document.getElementById('dateInput').value,
+
+                type: currentType,
+
+                cat: document.getElementById('catInput').value,
+
+                method: document.getElementById('methodInput').value,
+
+                attr: document.getElementById('attrInput').value,
+
+                amt: amt,
+
+                note: document.getElementById('noteInput').value
+
+            };
+
+
+
+            toggleLoader(true);
+
+            try {
+
+                await fetch(API_URL, { method: 'POST', body: JSON.stringify(record) });
+
+                document.getElementById('amtInput').value = '';
+
+                showToast("同步成功 ✨");
+
+                fetchCloudData();
+
+            } catch (e) { showToast("同步失敗 ❌"); }
+
+            toggleLoader(false);
+
+        }
+
+
+
+        function render() {
+
+            const list = document.getElementById('list');
+
+            let balance = 0;
+
+            const sorted = [...records].sort((a,b) => new Date(a.date) - new Date(b.date));
+
+            const balanceMap = {};
+
+            sorted.forEach((r, idx) => {
+
+                balance = r.type === 'income' ? balance + Number(r.amt) : balance - Number(r.amt);
+
+                balanceMap[idx] = balance;
+
+            });
+
+            document.getElementById('balanceDisplay').innerText = '$ ' + balance.toLocaleString();
+
+            
+
+            list.innerHTML = records.map((r, i) => `
+
+                <div class="warm-card p-4 flex justify-between items-center bg-[#faf9f7] mb-3">
+
+                    <div>
+
+                        <div class="flex items-center gap-2"><span class="font-bold text-xs">${r.cat}</span><span class="text-[9px] bg-[#ece6dc] text-wood-brown px-2 py-0.5 rounded-full">${r.method}</span></div>
+
+                        <p class="text-[10px] text-gray-400 mt-1">${r.date} · ${r.note || '無備註'}</p>
+
+                    </div>
+
+                    <p class="font-bold text-sm ${r.type==='income'?'text-earth-green':'text-wood-brown'}">${r.type==='income'?'+':'-'}${Number(r.amt).toLocaleString()}</p>
+
+                </div>
+
+            `).join('');
+
+        }
+
+
+
+        // 儲蓄挑戰同步簡化 (僅限存入本機，或可手動加至雲端)
+
+        function saveChallenge(name, amt) {
+
+            goals[0].current += amt;
+
+            localStorage.setItem('warm_goals_data', JSON.stringify(goals));
+
+            renderGoals();
+
+            showToast(`已存入 $${amt} (${name})`);
+
+        }
+
+
+
+        function toggleLoader(show) { document.getElementById('loader').style.display = show ? 'flex' : 'none'; }
+
+        function switchPage(p) { 
+
+            document.getElementById('page-ledger').classList.toggle('hidden', p!=='ledger');
+
+            document.getElementById('page-savings').classList.toggle('hidden', p!=='savings');
+
+            document.getElementById('nav-ledger').className = p==='ledger' ? 'text-sm tab-active' : 'text-sm text-gray-400';
+
+            document.getElementById('nav-savings').className = p==='savings' ? 'text-sm tab-active' : 'text-sm text-gray-400';
+
+        }
+
+        function changeType(t) { currentType = t; refreshForm(); }
+
+        function refreshForm() {
+
+            document.getElementById('catInput').innerHTML = cats[currentType].map(c => `<option>${c}</option>`).join('');
+
+            document.getElementById('methodInput').innerHTML = methods[currentType].map(m => `<option>${m}</option>`).join('');
+
+            document.getElementById('attrInput').innerHTML = currentType==='income'?'<option>一般收入</option>':'<option>變動支出</option><option>固定支出</option>';
+
+        }
+
+        function updateSlogan() { document.getElementById('randomSlogan').innerText = slogans[Math.floor(Math.random()*slogans.length)]; }
+
+        function showToast(m) { const t = document.getElementById('toast'); t.innerText = m; t.style.opacity = 1; setTimeout(()=>t.style.opacity=0, 2500); }
+
+        function getDayOfYear() { return Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000); }
+
+        function renderGoals() { 
+
+            const g = goals[0];
+
+            document.getElementById('totalSavingsDisplay').innerText = '$ ' + g.current.toLocaleString();
+
+            document.getElementById('d365').innerText = `今日建議: $${getDayOfYear()}`;
+
+            document.getElementById('goalList').innerHTML = `<div class="warm-card p-5"><p class="text-xs font-bold">${g.name}</p><div class="w-full bg-oatmeal h-1.5 rounded-full mt-2"><div class="bg-earth-green h-1.5 rounded-full" style="width:${(g.current/g.target*100)}%"></div></div></div>`;
+
+        }
+
+    </script>
+
+</body>
+
+</html>
